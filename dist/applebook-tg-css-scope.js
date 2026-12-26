@@ -1,0 +1,40 @@
+/* Scoping and sanitising of profile layout CSS, extracted from applebook-tg.js. */
+(function(){
+'use strict';
+function splitTop(s,ch){var o=[],d=0,q='',b='';for(var i=0;i<s.length;i++){var c=s[i];if(q){b+=c;if(c==='\\'){b+=s[++i]||''}else if(c===q)q='';continue}if(c==='"'||c==="'"){q=c;b+=c;continue}if(c==='('||c==='[')d++;if(c===')'||c===']')d--;if(c===ch&&d<=0){o.push(b);b=''}else b+=c}if(b.trim())o.push(b);return o}
+var LAYBASE="@S nav{margin:0 0 10px;text-align:center}@S nav .top{display:flex;align-items:center;justify-content:space-between;padding:10px 12px}@S nav .links{padding:6px 10px;text-align:center}@S nav ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 4px}@S nav .links a,@S footer a{cursor:pointer}@S nav .logo{height:30px;width:auto;display:block}@S footer{text-align:center;font-size:12px;padding:10px;margin-top:10px}@S footer ul{list-style:none;margin:0 0 4px;padding:0;display:flex;justify-content:center;gap:4px}@S td,@S th{background:transparent;color:inherit;border-color:rgba(128,128,128,.35)}@S .tg{background:transparent!important;color:inherit!important;border:1px solid currentColor!important}@S .mu,@S small{color:inherit;opacity:.75}@S .pname{display:inline}@S img{max-width:100%}@S{--cd:transparent;--tx:currentColor;--mu:currentColor;--ln:rgba(128,128,128,.32);--bl:#5d6677;--bl2:#444b5a;--sd:rgba(128,128,128,.14)}@S .c{background:transparent;box-shadow:none;border-color:rgba(128,128,128,.32)}@S .inner{margin-top:8px}@S :where(.heading>h4){margin:0;font:inherit;color:inherit;text-align:inherit}html #ct @S tr,html #ct @S table{background:transparent!important;color:inherit!important}@S .cv{background:linear-gradient(120deg,rgba(128,128,128,.28),rgba(128,128,128,.08))!important}@S .c,@S .lay-main,@S h1,@S h2,@S h3,@S h4,@S p,@S li,@S td,@S th,@S small,@S .pname{color:inherit}";
+function baseCss(scope){return LAYBASE.replace(/@S/g,scope)}
+var LOGO="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='165' height='42'><text x='4' y='30' font-family='Georgia,serif' font-size='26' fill='white'>apple book</text></svg>";
+var NAVH='<nav><div class="top"><div class="left"><img class="logo" alt="Apple Book" src="'+LOGO+'"></div><div class="right"><a onclick="TG.tab(\'settings\')">Me</a></div></div><div class="links"><ul><li><a onclick="TG.tab(\'chats\')">Messages</a></li><li><a onclick="TG.tab(\'contacts\')">People</a></li><li><a onclick="TG.tab(\'blogs\')">Blogs</a></li><li><a onclick="TG.layouts()">Layouts</a></li></ul></div></nav>';
+var FOOTH='<footer><ul class="links"><li><a onclick="A(\'go\',\'rules\')">Rules</a></li><li><a onclick="A(\'go\',\'about\')">About</a></li></ul><div>© 2026 Apple Book</div></footer>';
+function pname(h){Array.prototype.slice.call(h.childNodes).forEach(function(n){if(n.nodeType===3&&n.textContent.trim()){var s=document.createElement('span');s.className='pname';s.textContent=n.textContent;h.replaceChild(s,n)}})}
+function decorate(w,mn){Array.prototype.slice.call(mn.children).filter(function(c){return c.classList.contains('c')}).forEach(function(c,i){
+  if(!i){c.classList.add('profile-info');var h=c.querySelector('h2');if(h){pname(h)}var im=c.querySelector('img');if(im&&im.parentNode&&im.parentNode!==c)im.parentNode.classList.add('profile-pic');return}
+  var h3=c.querySelector(':scope>h3'),t=h3?h3.textContent:'';
+  if(h3){h3.classList.add('heading');if(!c.querySelector(':scope>.inner')){var inn=document.createElement('div');inn.className='inner';while(h3.nextSibling)inn.appendChild(h3.nextSibling);c.appendChild(inn)}
+   if(/^(Information|Interests)/i.test(t))c.classList.add('table-section');else if(/Friend Space/i.test(t))c.classList.add('friends');else if(/^Blurbs/i.test(t))c.classList.add('blurbs');else if(/Blog/i.test(t))c.classList.add('blog-preview');else if(/^Links/i.test(t))c.classList.add('links')}
+  else if(!c.classList.contains('mood')&&!c.classList.contains('d-record-player'))c.classList.add('blog-preview')});
+ w.querySelectorAll('h3').forEach(function(h){h.classList.add('heading');if(!h.querySelector('h4'))h.innerHTML='<h4>'+h.innerHTML+'</h4>'});w.querySelectorAll('table').forEach(function(x){x.classList.add('details-table')})}
+function aliasSel(s){return s.replace(/(^|[\s>+~(,])(?:h1|span)(?![\w-])(?=[\s>+~,:)\[.]|$)/gi,'$1.pname').replace(/(^|[\s>+~(,])(?:main|\.container)(?![\w-])/gi,'$1.lay-main')}
+var ROOTRE=/^((?:(?:html|body|:root)(?![\w-])\s*(?:>\s*)?)+)/i;
+function scopeSel(sel,scope){sel=sel.trim();if(!sel)return null;var m=sel.match(ROOTRE);if(m){var rest=sel.slice(m[0].length);if(/^[~+]/.test(rest))return null;if(!rest.trim())return scope;rest=aliasSel(rest);return (/^[.:\[#]/.test(rest)&&!/\s$/.test(m[0]))?scope+rest:scope+' '+rest}if(/^[~+]/.test(sel))return null;for(var k=0;k<2;k++)sel=sel.replace(/^(?:\.profile|\.general-about)(?![\w-])\s*/,'');if(!sel.trim())return scope;return scope+' '+aliasSel(sel)}
+function scopeCss(src,scope,bg){bg=bg||scope;var text=String(src||'').slice(0,30000).replace(/<\/?\s*style[^>]*>/gi,'');var sheet;
+ try{sheet=new CSSStyleSheet();sheet.replaceSync(text)}catch(e){try{var d=document.implementation.createHTMLDocument(''),s=d.createElement('style');s.textContent=text;d.head.appendChild(s);sheet=s.sheet}catch(e2){return ''}}
+ if(!sheet)return '';var pre=scope.replace(/\W/g,'')+'-',kf={},count=0;
+ (function find(rs){for(var i=0;i<rs.length;i++){var r=rs[i];if(r.type===7)kf[r.name]=pre+r.name;else if(r.cssRules&&(r.type===4||r.type===12))find(r.cssRules)}})(sheet.cssRules);
+ function bad(v){return /expression\s*\(|javascript:|behavior\s*:|-moz-binding|@import/i.test(v)}
+ function urlOk(v){var m=v.match(/url\(\s*(?:'[^']*'|"[^"]*"|[^)]*)\)/gi);if(!m)return true;return m.every(function(u){return /^url\(\s*['"]?\s*data:image\/(png|jpe?g|gif|webp|svg\+xml)/i.test(u)})}
+ function decl(css){var o=[];splitTop(css,';').forEach(function(x){var i=x.indexOf(':');if(i<1)return;var p=x.slice(0,i).trim().toLowerCase(),v=x.slice(i+1).trim();if(!v||bad(v)||bad(p)||!urlOk(v))return;if(p==='direction'||p==='unicode-bidi')return;if((p==='width'||p==='min-width')&&/px$/.test(v)&&parseFloat(v)>380)return;if(/fill-available/i.test(v))return;if(p==='position'&&/fixed|sticky/i.test(v))v='absolute';if(p==='animation'||p==='animation-name')v=v.replace(/[\w-]+/g,function(w){return kf[w]||w});o.push([p,v])});return o}
+ function str(a){return a.map(function(x){return x[0]+':'+x[1]+';'}).join('')}
+ function proc(rs,depth){var o='';for(var i=0;i<rs.length&&count<1500;i++){var r=rs[i];count++;
+  if(r.type===1){var dc=decl(r.style.cssText);if(/profile-info/.test(r.selectorText))dc=dc.filter(function(x){return !(/^(display|align-items|justify-content|height|min-height|flex)/.test(x[0])||(x[0]==='font-size'&&/^0/.test(x[1])))});if(!dc.length)continue;var norm=[],root=false,pse=[];
+   splitTop(r.selectorText,',').forEach(function(s){s=s.trim();var m=s.match(ROOTRE);if(m){var rest=s.slice(m[0].length).trim();if(!rest){root=true;return}if(/^::?(before|after)$/i.test(rest)){pse.push((bg)+rest);return}}var x=scopeSel(s,scope);if(x)norm.push(x)});
+   if(norm.length)o+=norm.join(',')+'{'+str(dc)+'}';
+   if(root){if(bg===scope)o+=scope+'{'+str(dc)+'}';else{var b=[],rest=[];dc.forEach(function(x){if(/^background/.test(x[0]))b.push(x);else{rest.push(x);if(x[0].indexOf('--')===0)b.push(x)}});if(rest.length)o+=scope+'{'+str(rest)+'}';if(b.length)o+=bg+'{'+str(b)+'}'}}
+   if(pse.length)o+=pse.join(',')+'{'+str(dc)+'}'}
+  else if((r.type===4||r.type===12)&&depth<2){var inner=proc(r.cssRules,depth+1);if(inner)o+=(r.type===4?'@media ':'@supports ')+r.conditionText+'{'+inner+'}'}
+  else if(r.type===7){var fr='';for(var j=0;j<r.cssRules.length;j++)fr+=r.cssRules[j].keyText+'{'+str(decl(r.cssRules[j].style.cssText))+'}';o+='@keyframes '+kf[r.name]+'{'+fr+'}'}}
+  return o}
+ return baseCss(scope)+proc(sheet.cssRules,0).slice(0,90000)}
+window.ABTG_CSS={baseCss:baseCss,pname:pname,aliasSel:aliasSel,scopeSel:scopeSel,scopeCss:scopeCss,splitTop:splitTop,NAVH:NAVH,FOOTH:FOOTH,decorate:decorate};
+})();

@@ -1,0 +1,19 @@
+{
+  "name": "applebook-netlify-functions",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "check": "node scripts/check-js.mjs",
+    "audit:security": "node scripts/security-audit.mjs",
+    "build": "node scripts/build-site.mjs",
+    "verify": "node scripts/check-js.mjs && node scripts/security-audit.mjs && npm run build && node scripts/verify-build.mjs && npm run test:crypto",
+    "test:crypto": "node scripts/test-e2ee-primitive-roundtrip.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.89.0",
+    "web-push": "3.6.7"
+  }
+}

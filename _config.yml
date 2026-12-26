@@ -1,0 +1,24 @@
+# GitHub Pages/Jekyll: keep engineering and backend source out of the published site.
+# These files remain in the repository/ZIP for maintenance and Supabase deployment.
+exclude:
+  - .github
+  - supabase
+  - supabase-function
+  - netlify
+  - scripts
+  - node_modules
+  - dist
+  - netlify.toml
+  - package.json
+  - package-lock.json
+  - SECURITY.md
+  - SECURITY-IMPLEMENTATION-STATUS.md
+  - SECURITY-POLICY-INVENTORY.sql
+  - IMPLEMENTATION-STATUS.md
+  - XSS-AUDIT-STATUS.md
+  - DEPLOYMENT-SECURITY-CHECKLIST.md
+  - CHANGELOG.md
+  - CHANGELOG-SECURITY.md
+  - CHANGELOG-WINTER.md
+  - '*.sql'
+  - '*.md'
