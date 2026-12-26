@@ -1,5 +1,5 @@
 /* Apple Book service worker — versioned shell + stale-while-revalidate. */
-const CACHE='applebook-shell-v45';
+const CACHE='applebook-shell-v46';
 const CORE=['./','./index.html','./styles.css','./chronicle.css','./manifest.webmanifest','./assets/icon-192.png','./assets/icon-512.png','./cloud.js','./applebook-snow.js','./applebook-chronicle.js','./applebook-tg.js','./applebook-tg-panels.js','./applebook-tg-layouts-ui.js','./applebook-tg-social.js','./applebook-tg-shell.js','./applebook-tg-css-scope.js','./applebook-tg-icons.js','./applebook-tg-builtin-layouts.js','./applebook-tg-blogs.js','./applebook-tg-profile.js','./applebook-tg-power.js','./applebook-tg.css','./applebook-virtual-integration.js','./applebook-xss-guard.js','./applebook-refinement.js','./applebook-theme.js','./applebook-upgrade.js','./applebook-delight.js','./applebook-chat-polish.js','./applebook-tools.js','./applebook-winter.js','./applebook-polish.js','./applebook-polish.css','./applebook-e2ee.js','./applebook-virtual-list.js','./applebook-push.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('applebook-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
